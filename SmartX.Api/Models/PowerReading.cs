@@ -1,0 +1,16 @@
+﻿namespace SmartX.Api.Models;
+
+public class PowerReading
+{
+    public double Watts { get; set; }
+
+    public PowerReading(double watts)
+    {
+        Watts = watts;
+    }
+
+    public static PowerReading operator +(PowerReading first, PowerReading second)
+    {
+        return new PowerReading(first.Watts + second.Watts);
+    }
+}
