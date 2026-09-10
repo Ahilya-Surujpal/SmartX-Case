@@ -1,10 +1,11 @@
+
+using SmartX.Api.Data;
 using SmartX.Api.Models;
 using SmartX.Api.Services;
 using SmartX.Api.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Allow the React frontend to communicate with the API
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactFrontend", policy =>
@@ -16,7 +17,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Register application services
 builder.Services.AddSingleton<SensorService>();
 builder.Services.AddSingleton<TelemetryService>();
 builder.Services.AddSingleton<TelemetryArrayService>();
@@ -27,15 +27,12 @@ var app = builder.Build();
 
 app.UseCors("ReactFrontend");
 
-app.MapGet("/api/status", () =>
+app.MapGet("/api/status", () => Results.Ok(new
 {
-    return Results.Ok(new
-    {
-        system = "Smart-X",
-        status = "Online",
-        message = "Smart-X API is running successfully."
-    });
-});
+    system = "Smart-X",
+    status = "Online",
+    message = "Smart-X API is running successfully."
+}));
 
 app.MapGet("/api/sensors", (SensorService sensorService) =>
 {
@@ -67,12 +64,10 @@ app.MapGet("/api/telemetry/{sensorId}", (
     TelemetryService telemetryService) =>
 {
     var readings = telemetryService.GetReadingsBySensorId(sensorId);
-
     return Results.Ok(readings);
 });
 
-// Demonstrates the use of TelemetryPacket<T> with
-// float, int, and bool telemetry values.
+// Demonstrates TelemetryPacket<T> with float, int, and bool.
 app.MapGet("/api/telemetry/packet/{sensorId}", (
     int sensorId,
     TelemetryService telemetryService) =>
@@ -92,7 +87,6 @@ app.MapGet("/api/telemetry/packet/{sensorId}", (
     try
     {
         var packet = telemetryService.CreateTelemetryPacket(reading);
-
         return Results.Ok(packet);
     }
     catch (ArgumentException ex)
@@ -104,9 +98,7 @@ app.MapGet("/api/telemetry/packet/{sensorId}", (
     }
 });
 
-app.MapPost("/api/sensors", (
-    Sensor sensor,
-    SensorService sensorService) =>
+app.MapPost("/api/sensors", (Sensor sensor, SensorService sensorService) =>
 {
     var validationErrors = SensorValidator.Validate(sensor);
 
@@ -173,43 +165,37 @@ app.MapGet("/api/telemetry/array/jagged", (
     TelemetryArrayService arrayService) =>
 {
     var jaggedArray = arrayService.CreateTelemetryJaggedArray();
-
     return Results.Ok(jaggedArray);
+});
+
+// Demonstrates conversion from a raw array into the custom
+// TelemetryCollection<T>, which internally uses List<T>.
+app.MapGet("/api/telemetry/array/to-collection", (
+    TelemetryArrayService arrayService) =>
+{
+    var rawArray = TelemetryData.Readings
+        .ToList()
+        .ToArray();
+
+    var optimizedCollection =
+        arrayService.ConvertRawArrayToCollection(rawArray);
+
+    return Results.Ok(new
+    {
+        sourceArraySize = rawArray.Length,
+        optimizedCollectionCount = optimizedCollection.Count,
+        readings = optimizedCollection.ToList()
+    });
 });
 
 app.MapGet("/api/deployment/hierarchy", (
     DeploymentService deploymentService) =>
 {
     var hierarchy = deploymentService.BuildDeploymentHierarchy();
-
     return Results.Ok(hierarchy);
 });
 
-// Validates the nested deployment tree recursively.
-app.MapGet("/api/deployment/validate", (
-    DeploymentService deploymentService) =>
-{
-    var validationErrors = deploymentService.ValidateDeploymentTree();
-
-    if (validationErrors.Count > 0)
-    {
-        return Results.BadRequest(new
-        {
-            valid = false,
-            errors = validationErrors
-        });
-    }
-
-    return Results.Ok(new
-    {
-        valid = true,
-        message = "Deployment tree validation completed successfully.",
-        errors = Array.Empty<string>()
-    });
-});
-
-// Upload an attachment for a specific sensor.
-app.MapPost("/api/sensors/{sensorId}/attachments", async (
+app.MapPost("/api/attachments", async (
     int sensorId,
     IFormFile file,
     AttachmentService attachmentService) =>
@@ -224,9 +210,8 @@ app.MapPost("/api/sensors/{sensorId}/attachments", async (
 
     try
     {
-        var result = await attachmentService.SaveAttachmentAsync(
-            sensorId,
-            file);
+        var result = await attachmentService
+            .SaveAttachmentAsync(sensorId, file);
 
         return Results.Created(
             $"/api/sensors/{sensorId}/attachments",
@@ -242,18 +227,14 @@ app.MapPost("/api/sensors/{sensorId}/attachments", async (
 })
 .DisableAntiforgery();
 
-// Retrieves all attachments belonging to a specific sensor.
 app.MapGet("/api/sensors/{sensorId}/attachments", (
     int sensorId,
     AttachmentService attachmentService) =>
 {
-    var attachments = attachmentService.GetAttachmentsBySensorId(
-        sensorId);
-
-    return Results.Ok(attachments);
+    return Results.Ok(
+        attachmentService.GetAttachmentsForSensor(sensorId));
 });
 
-// Retrieves/downloads an attachment by stored file name.
 app.MapGet("/api/attachments/{fileName}", (
     string fileName,
     AttachmentService attachmentService) =>

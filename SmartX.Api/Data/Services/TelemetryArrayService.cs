@@ -65,6 +65,17 @@ public class TelemetryArrayService
         return jaggedArray;
     }
 
+    public TelemetryCollection<TelemetryReading> ConvertRawArrayToCollection(
+        TelemetryReading[] rawReadings)
+    {
+        var optimizedCollection =
+            new TelemetryCollection<TelemetryReading>();
+
+        optimizedCollection.AddRange(rawReadings);
+
+        return optimizedCollection;
+    }
+
     private static double ConvertTelemetryValueToDouble(object? value)
     {
         if (value is JsonElement jsonElement)

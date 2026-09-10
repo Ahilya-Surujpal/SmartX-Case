@@ -72,7 +72,7 @@ public class AttachmentService
         return attachment;
     }
 
-    public List<SensorAttachment> GetAttachmentsBySensorId(
+    public List<SensorAttachment> GetAttachmentsForSensor(
         int sensorId)
     {
         return AttachmentsData.Attachments
