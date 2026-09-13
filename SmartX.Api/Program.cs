@@ -16,7 +16,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
-
+// Registers the application services used by the Smart-X API.
 builder.Services.AddSingleton<SensorService>();
 builder.Services.AddSingleton<TelemetryService>();
 builder.Services.AddSingleton<TelemetryArrayService>();
