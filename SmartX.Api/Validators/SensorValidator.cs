@@ -2,7 +2,7 @@
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Validators;
-
+// Validates sensor registration data before it is added to the system.
 public static class SensorValidator
 {
     public static List<string> Validate(Sensor sensor)
