@@ -3,7 +3,7 @@
 namespace SmartX.Api.Data;
 
 public static class SensorData
-{
+{// Provides the sample sensor records used by the Smart-X application.
     public static List<Sensor> Sensors { get; } =
     [
         new Sensor
