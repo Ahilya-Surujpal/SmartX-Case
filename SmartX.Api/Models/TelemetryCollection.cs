@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 namespace SmartX.Api.Models;
-
+// Provides a custom collection for storing and managing telemetry readings.
 public class TelemetryCollection<T> : IEnumerable<T>
 {
     private readonly List<T> _items = [];
