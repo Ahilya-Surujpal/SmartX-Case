@@ -1,5 +1,5 @@
 ﻿namespace SmartX.Api.Models;
-
+// Represents a power reading used for aggregate power calculations.
 public class PowerReading
 {
     public double Watts { get; set; }
