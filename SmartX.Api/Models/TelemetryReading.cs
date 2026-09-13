@@ -1,5 +1,5 @@
 ﻿namespace SmartX.Api.Models;
-
+// Represents a telemetry reading received from an IoT sensor.
 public class TelemetryReading
 {
     public int SensorId { get; set; }
