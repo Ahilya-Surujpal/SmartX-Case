@@ -1,5 +1,5 @@
 ﻿namespace SmartX.Api.Models;
-
+// Represents a generic telemetry packet for different sensor data types.
 public class TelemetryPacket<T>
 {
     public int SensorId { get; set; }
