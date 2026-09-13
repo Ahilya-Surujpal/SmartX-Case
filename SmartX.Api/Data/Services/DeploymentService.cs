@@ -2,7 +2,7 @@
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-
+// Builds the deployment hierarchy by recursively traversing deployment nodes.
 public class DeploymentService
 {
     public List<string> BuildDeploymentHierarchy(int? parentNodeId = null)
