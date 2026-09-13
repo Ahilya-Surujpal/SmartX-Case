@@ -1,7 +1,7 @@
 ﻿using SmartX.Api.Models;
 
 namespace SmartX.Api.Data;
-
+// Provides the sample telemetry readings used by the Smart-X dashboard.
 public static class TelemetryData
 {
     public static TelemetryCollection<TelemetryReading> Readings { get; } =
