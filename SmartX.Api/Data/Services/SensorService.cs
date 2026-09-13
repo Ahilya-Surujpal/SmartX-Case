@@ -2,7 +2,7 @@
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-
+// Handles sensor retrieval and registration operations.
 public class SensorService
 {
     public List<Sensor> GetAllSensors()
