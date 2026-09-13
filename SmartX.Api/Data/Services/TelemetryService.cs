@@ -3,7 +3,7 @@ using SmartX.Api.Data;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-
+// Handles telemetry retrieval, ingestion, generic packets and power calculations.
 public class TelemetryService
 {
     public List<TelemetryReading> GetAllReadings()
