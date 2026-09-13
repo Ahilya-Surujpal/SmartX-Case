@@ -1,5 +1,5 @@
 ﻿namespace SmartX.Api.Models;
-
+// Represents a registered IoT sensor and its deployment information.
 public class Sensor
 {
     public int Id { get; set; }
