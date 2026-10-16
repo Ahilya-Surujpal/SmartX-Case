@@ -1,0 +1,74 @@
+1. Telemetry validation
+
+TelemetryValidator
+Connect it to POST telemetry
+Test valid/invalid telemetry
+
+2. Generic requirement demonstration
+
+Actually use TelemetryPacket<T> meaningfully
+Demonstrate float, int, and bool
+
+3. Operator overloading
+
+Add a meaningful overloaded operator related to telemetry/power aggregation
+
+4. Arrays
+
+Multidimensional array
+Jagged array
+Use them meaningfully rather than creating them purely to satisfy the rubric
+
+5. Recursion
+
+Implement the deployment hierarchy recursion using DeploymentNode
+
+6. Collections optimisation
+
+Use List<T> appropriately
+Filtering/searching/lookup functionality
+
+7. File attachments
+
+API endpoint for attachment handling
+Validate attachments
+Store them appropriately for the Part 1 scope
+
+8. More API functionality
+
+Search/filtering
+Additional telemetry handling
+Better error handling
+
+9. React frontend
+This is the big visual chunk:
+
+Landing page
+Sensor dashboard
+Telemetry cards/charts
+Online/warning/offline states
+Loading state
+Offline/disconnection feedback
+Dynamic engagement strategy
+API integration
+Professional styling
+
+10. Testing & evidence
+
+Postman collection
+More endpoint tests
+Screenshots
+Edge cases
+Final build/run verification
+
+11. Documentation
+
+README
+Architecture diagram
+Code explanation
+Screenshots/evidence
+Research report integration
+References
+Final POE documentation
+
+12. Git
