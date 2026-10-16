@@ -1,11 +1,65 @@
-﻿using System.Text.Json;
+﻿
+using System.Text.Json;
 using SmartX.Api.Data;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-// Handles telemetry retrieval, ingestion, generic packets and power calculations.
+
+// Handles telemetry retrieval, FIFO ingestion, generic packets,
+// and power calculations.
 public class TelemetryService
 {
+    private readonly Queue<TelemetryReading> _incomingQueue = new();
+    private readonly object _queueLock = new();
+
+    // Adds an incoming reading to the FIFO queue.
+    public TelemetryReading EnqueueReading(TelemetryReading reading)
+    {
+        reading.Timestamp = DateTime.UtcNow;
+
+        lock (_queueLock)
+        {
+            _incomingQueue.Enqueue(reading);
+        }
+
+        return reading;
+    }
+
+    // Processes the oldest queued reading and saves it to history.
+    public TelemetryReading? ProcessNextReading()
+    {
+        lock (_queueLock)
+        {
+            if (_incomingQueue.Count == 0)
+            {
+                return null;
+            }
+
+            var reading = _incomingQueue.Dequeue();
+            TelemetryData.Readings.Add(reading);
+
+            return reading;
+        }
+    }
+
+    // Returns the current number of readings awaiting processing.
+    public int GetIncomingQueueCount()
+    {
+        lock (_queueLock)
+        {
+            return _incomingQueue.Count;
+        }
+    }
+
+    // Returns queued readings in FIFO order without removing them.
+    public List<TelemetryReading> GetIncomingQueue()
+    {
+        lock (_queueLock)
+        {
+            return _incomingQueue.ToList();
+        }
+    }
+
     public List<TelemetryReading> GetAllReadings()
     {
         return TelemetryData.Readings
@@ -21,10 +75,10 @@ public class TelemetryService
             .ToList();
     }
 
+    // Kept for compatibility with the existing Part 1 ingestion route.
     public TelemetryReading AddReading(TelemetryReading reading)
     {
         reading.Timestamp = DateTime.UtcNow;
-
         TelemetryData.Readings.Add(reading);
 
         return reading;
