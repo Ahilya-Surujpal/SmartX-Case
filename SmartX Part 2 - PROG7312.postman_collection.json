@@ -1,0 +1,351 @@
+{
+  "info": {
+    "_postman_id": "d0a20762-b27f-4c12-a4e2-899a5ed59b87",
+    "name": "SmartX Part 2 - PROG7312",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57042517",
+    "_collection_link": "https://go.postman.co/collection/57042517-d0a20762-b27f-4c12-a4e2-899a5ed59b87?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Submit Water Pump Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sensorId\": 1,\r\n  \"commandType\": \"WaterPump\",\r\n  \"value\": \"ON\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/commands",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Pending Commands",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/pending",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "pending"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Process Next Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/process-next",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "process-next"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Command History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/history",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "history"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Undo Last Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/undo",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "undo"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Submit Normal Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sensorId\": 2,\r\n  \"commandType\": \"Irrigation\",\r\n  \"value\": \"ON\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/commands",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Submit Critical Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sensorId\": 3,\r\n  \"commandType\": \"EmergencyStop\",\r\n  \"value\": \"ON\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/commands",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Process Next Command",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/process-next",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "process-next"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Process Next Command (2)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/process-next",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "process-next"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Prevent Duplicate Errors",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/errors?error=SensorDisconnected",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "errors"
+          ],
+          "query": [
+            {
+              "key": "error",
+              "value": "SensorDisconnected"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HashSet - Resolve Active Error",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/errors?error=SensorDisconnected",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "errors"
+          ],
+          "query": [
+            {
+              "key": "error",
+              "value": "SensorDisconnected"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Dictionary - Get Device by MAC",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/device/AA:BB:CC:22:33:01",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "device",
+            "AA:BB:CC:22:33:01"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SortedDictionary - Store Telemetry",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sensorId\": 1,\r\n  \"sensorName\": \"Hydroponic-Temp-A01\",\r\n  \"value\": 26.5,\r\n  \"dataType\": \"float\",\r\n  \"unit\": \"°C\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/commands/telemetry-history",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "telemetry-history"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SortedDictionary - Get Telemetry History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/commands/telemetry-history",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "commands",
+            "telemetry-history"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
