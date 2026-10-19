@@ -163,3 +163,69 @@ The completed PROG7312 Part 1 demonstration is available on YouTube:
 ## Repository
 
 This repository contains the complete Smart-X Part 1 source code, React client, documentation and supporting project files.
+
+## PROG7312 Part 2
+
+Part 2 extends the Smart-X IoT monitoring platform with telemetry queue management, command processing, critical command prioritisation, command history and predictive actions. The implementation uses C# data structures to manage sensor readings and device commands without relying on an external database.
+
+### Part 2 Functionality
+
+#### Telemetry Queue Management
+
+- Manages incoming sensor readings using a first-in, first-out queue.
+- Processes normal telemetry readings in their arrival order.
+- Handles critical readings separately to support urgent alert handling.
+- Tracks queued readings and processed telemetry.
+- Displays queue information and recorded readings through the React dashboard.
+
+#### Command Stream and History
+
+- Manages normal device commands using a queue.
+- Prioritises critical commands using a priority queue.
+- Records command activity and supports undo functionality.
+- Tracks device commands and their execution status.
+- Provides command history for reviewing previous activity.
+
+#### Active Alerts and Predictive Actions
+
+- Identifies critical telemetry conditions, including unusually high power consumption.
+- Prevents duplicate active alerts for the same ongoing issue.
+- Generates recommendations based on sensor readings and detected conditions.
+- Displays active alerts and predictive insights through the dashboard.
+
+#### Dashboard Search and Filtering
+
+- Provides dashboard controls to help users find relevant command entries.
+- Supports filtering command information according to the available filter options.
+- Organises command information to improve monitoring and review.
+
+### Data Structures Used
+
+The Part 2 implementation uses the following C# data structures:
+
+| Data structure | Purpose |
+|---|---|
+| `Queue<T>` | Maintains normal telemetry readings or commands in first-in, first-out order. |
+| `PriorityQueue<TElement, TPriority>` | Gives critical commands priority over normal queued commands. |
+| `Stack<T>` | Maintains command history to support undo functionality. |
+| `Dictionary<TKey, TValue>` | Provides keyed lookups for devices and their associated command information. |
+| `SortedDictionary<TKey, TValue>` | Organises telemetry history by timestamp. |
+| `HashSet<T>` | Tracks unique active errors and disconnected-node identifiers. |
+
+These structures support efficient processing, lookup, prioritisation, history management and duplicate detection within the Smart-X application.
+
+### Part 2 Backend API Testing
+
+The backend is tested using Postman to verify that API requests reach the Smart-X API and that the relevant endpoints return responses.
+
+The Postman collection will be included in the repository as supporting evidence of the backend API testing performed for Part 2.
+
+Testing covers the relevant telemetry, command-processing and predictive-action functionality implemented in the API.
+
+### Part 2 Demonstration
+
+The Part 2 demonstration presents the Smart-X dashboard, telemetry queue, command stream, active alerts, predictive recommendations and relevant backend implementation.
+
+The demonstration video link: 
+
+
