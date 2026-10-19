@@ -226,7 +226,7 @@ Testing covers the relevant telemetry, command-processing and predictive-action 
 
 The Part 2 demonstration presents the Smart-X dashboard, telemetry queue, command stream, active alerts, predictive recommendations and relevant backend implementation.
 
-The demonstration video link: 
+The demonstration video link: https://youtu.be/5dGm7DlJEy0?si=GvN9s_qyygw9SG6S 
 
 ## Part 2 Testing Instructions
 
