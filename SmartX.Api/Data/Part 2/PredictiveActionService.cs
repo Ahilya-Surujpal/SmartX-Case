@@ -6,6 +6,11 @@ using SmartX.Api.Models;
 
 namespace SmartX.Api.Data.Part2;
 
+// Code attribution: Microsoft Learn (n.d.), Stack<T> Class documentation.
+// Referenced for the LIFO collection behaviour.
+// https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1
+
+
 // Analyses telemetry and executed commands to generate
 // predictive recommendations for the Smart-X dashboard.
 public class PredictiveActionService
@@ -24,7 +29,7 @@ public class PredictiveActionService
 
     public List<PredictiveAction> GenerateActions()
     {
-        // Use the main telemetry store so each reading is analysed once.
+        
         var readings = TelemetryData.Readings
             .OrderByDescending(reading => reading.Timestamp)
             .ToList();
@@ -83,9 +88,7 @@ public class PredictiveActionService
                 "Humidity",
                 StringComparison.OrdinalIgnoreCase);
 
-            // Rule 1: high power consumption.
-            // Power is a sensor category in some incoming readings,
-            // not necessarily a CLR-style numeric data type.
+           
             if (isPower && value > HighPowerThreshold)
             {
                 AddAction(
@@ -99,7 +102,7 @@ public class PredictiveActionService
                     unit);
             }
 
-            // Rule 2: low soil moisture.
+            
             if (isMoisture &&
                 unit == "%" &&
                 value < LowMoistureThreshold)
@@ -115,7 +118,7 @@ public class PredictiveActionService
                     unit);
             }
 
-            // Rule 3: high temperature.
+
             if (isTemperature &&
                 unit.Equals("°C", StringComparison.OrdinalIgnoreCase) &&
                 value > HighTemperatureThreshold)
@@ -131,7 +134,7 @@ public class PredictiveActionService
                     unit);
             }
 
-            // Rule 4: high humidity.
+           
             if (isHumidity &&
                 unit == "%" &&
                 value > HighHumidityThreshold)
@@ -147,7 +150,7 @@ public class PredictiveActionService
                     unit);
             }
 
-            // Rule 5: identify worsening trends across recent readings.
+            
             var comparableReadings = sensorReadings
                 .Where(reading =>
                     string.Equals(
@@ -212,7 +215,7 @@ public class PredictiveActionService
                 }
             }
 
-            // Rule 6: repeated executed commands can indicate a recurring issue.
+       
             var recentCommands = commandHistory
                 .Where(command =>
                     command.SensorId == latest.SensorId &&
@@ -243,7 +246,7 @@ public class PredictiveActionService
             }
         }
 
-        // Keep one recommendation per sensor and title.
+
         return actions
             .GroupBy(action => new
             {
@@ -342,7 +345,7 @@ public class PredictiveActionService
     }
 }
 
-// Response model used by the API and React Automated Insights panel.
+
 public class PredictiveAction
 {
     public int SensorId { get; set; }
