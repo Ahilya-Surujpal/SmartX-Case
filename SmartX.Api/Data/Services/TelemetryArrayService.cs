@@ -3,7 +3,7 @@ using SmartX.Api.Data;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-// Handles telemetry array creation and collection optimisation.
+// Handles telemetry array creation and collection optimisation 
 public class TelemetryArrayService
 {
     public double[,] CreateTelemetryMatrix()
