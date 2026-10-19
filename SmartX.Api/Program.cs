@@ -1,27 +1,44 @@
-
 using SmartX.Api.Data;
+using SmartX.Api.Data.Part2;
 using SmartX.Api.Models;
 using SmartX.Api.Services;
 using SmartX.Api.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// API startup and endpoint-routing implementation informed by
+// Microsoft (2026).
+//Microsoft. 2026. *Minimal APIs quick reference* [Online]. Available at: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0 [Accessed 19 October 2026].
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactFrontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .SetIsOriginAllowed(origin =>
+            {
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                {
+                    return false;
+                }
+
+                return uri.Host == "localhost" &&
+                       (uri.Port == 5173 ||
+                        uri.Port == 5174 ||
+                        uri.Port == 5175);
+            })
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
+
 // Registers the application services used by the Smart-X API.
 builder.Services.AddSingleton<SensorService>();
 builder.Services.AddSingleton<TelemetryService>();
 builder.Services.AddSingleton<TelemetryArrayService>();
 builder.Services.AddSingleton<DeploymentService>();
 builder.Services.AddSingleton<AttachmentService>();
+builder.Services.AddSingleton<CommandProcessingService>();
+builder.Services.AddSingleton<PredictiveActionService>();
 
 var app = builder.Build();
 
@@ -98,7 +115,11 @@ app.MapGet("/api/telemetry/packet/{sensorId}", (
     }
 });
 
-app.MapPost("/api/sensors", (Sensor sensor, SensorService sensorService) =>
+
+app.MapPost("/api/sensors", (
+    Sensor sensor,
+    SensorService sensorService,
+    CommandProcessingService commandService) =>
 {
     var validationErrors = SensorValidator.Validate(sensor);
 
@@ -112,6 +133,7 @@ app.MapPost("/api/sensors", (Sensor sensor, SensorService sensorService) =>
     }
 
     var registeredSensor = sensorService.RegisterSensor(sensor);
+    commandService.RegisterDevice(registeredSensor);
 
     return Results.Created(
         $"/api/sensors/{registeredSensor.Id}",
@@ -138,6 +160,66 @@ app.MapPost("/api/telemetry", (
     return Results.Created(
         $"/api/telemetry/{addedReading.SensorId}",
         addedReading);
+});
+
+app.MapPost("/api/telemetry/queue", (
+    TelemetryReading reading,
+    TelemetryService telemetryService) =>
+{
+    var validationErrors = TelemetryValidator.Validate(reading);
+
+    if (validationErrors.Count > 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Telemetry validation failed.",
+            errors = validationErrors
+        });
+    }
+
+    var queuedReading = telemetryService.EnqueueReading(reading);
+
+    return Results.Accepted(
+        "/api/telemetry/queue",
+        new
+        {
+            message = "Telemetry reading added to the FIFO queue.",
+            queuedReading,
+            queueCount = telemetryService.GetIncomingQueueCount()
+        });
+});
+
+app.MapGet("/api/telemetry/queue", (
+    TelemetryService telemetryService) =>
+{
+    return Results.Ok(telemetryService.GetIncomingQueue());
+});
+
+app.MapGet("/api/telemetry/queue/count", (
+    TelemetryService telemetryService) =>
+{
+    return Results.Ok(new
+    {
+        count = telemetryService.GetIncomingQueueCount()
+    });
+});
+
+app.MapPost("/api/telemetry/queue/process-next", (
+    TelemetryService telemetryService) =>
+{
+    var processedReading = telemetryService.ProcessNextReading();
+
+    if (processedReading is null)
+    {
+        return Results.NoContent();
+    }
+
+    return Results.Ok(new
+    {
+        message = "Oldest telemetry reading processed successfully.",
+        processedReading,
+        remainingQueueCount = telemetryService.GetIncomingQueueCount()
+    });
 });
 
 app.MapGet("/api/telemetry/power/total", (
@@ -168,8 +250,7 @@ app.MapGet("/api/telemetry/array/jagged", (
     return Results.Ok(jaggedArray);
 });
 
-// Demonstrates conversion from a raw array into the custom
-// TelemetryCollection<T>, which internally uses List<T>.
+
 app.MapGet("/api/telemetry/array/to-collection", (
     TelemetryArrayService arrayService) =>
 {
@@ -253,6 +334,205 @@ app.MapGet("/api/attachments/{fileName}", (
         filePath,
         "application/octet-stream",
         fileName);
+});
+
+// Submit commands for a registered sensor.
+app.MapPost("/api/commands", (
+    DeviceCommand command,
+    CommandProcessingService commandService,
+    SensorService sensorService) =>
+{
+    var sensor = sensorService.GetSensorById(command.SensorId);
+
+    if (sensor is null)
+    {
+        return Results.NotFound(new
+        {
+            message = $"Sensor with ID {command.SensorId} was not found."
+        });
+    }
+
+    if (string.IsNullOrWhiteSpace(command.CommandType) ||
+        string.IsNullOrWhiteSpace(command.Value))
+    {
+        return Results.BadRequest(new
+        {
+            message = "CommandType and Value are required."
+        });
+    }
+
+
+    commandService.RegisterDevice(sensor);
+
+    command.DeviceName = sensor.Name;
+    command.MacAddress = sensor.MacAddress;
+
+    var isCritical = command.CommandType.Equals(
+        "EmergencyStop",
+        StringComparison.OrdinalIgnoreCase);
+
+    var submittedCommand = commandService.SubmitCommand(
+        command,
+        isCritical);
+
+    return Results.Created(
+        $"/api/commands/{submittedCommand.Id}",
+        submittedCommand);
+});
+
+app.MapGet("/api/commands/pending", (
+    CommandProcessingService commandService) =>
+{
+    return Results.Ok(commandService.GetPendingCommands());
+});
+
+app.MapPost("/api/commands/process-next", (
+    CommandProcessingService commandService) =>
+{
+    var command = commandService.ProcessNextCommand();
+
+    if (command is null)
+    {
+        return Results.NoContent();
+    }
+
+    return Results.Ok(command);
+});
+
+app.MapGet("/api/commands/history", (
+    CommandProcessingService commandService) =>
+{
+    return Results.Ok(commandService.GetCommandHistory());
+});
+
+app.MapPost("/api/commands/undo", (
+    CommandProcessingService commandService) =>
+{
+    var command = commandService.UndoLastCommand();
+
+    if (command is null)
+    {
+        return Results.BadRequest(new
+        {
+            message = "There is no command available to undo."
+        });
+    }
+
+    return Results.Ok(command);
+});
+
+app.MapGet("/api/commands/pending/count", (
+    CommandProcessingService commandService) =>
+{
+    return Results.Ok(new
+    {
+        count = commandService.GetPendingCommandCount()
+    });
+});
+
+app.MapGet("/api/commands/device/{macAddress}", (
+    string macAddress,
+    CommandProcessingService commandService) =>
+{
+    var command = commandService.GetDeviceByMacAddress(macAddress);
+
+    if (command is null)
+    {
+        return Results.NotFound(new
+        {
+            message = "No processed command was found for this device."
+        });
+    }
+
+    return Results.Ok(command);
+});
+
+app.MapGet("/api/commands/errors", (
+    CommandProcessingService commandService) =>
+{
+    return Results.Ok(commandService.GetActiveErrors());
+});
+
+app.MapPost("/api/commands/errors", (
+    string error,
+    CommandProcessingService commandService) =>
+{
+    if (string.IsNullOrWhiteSpace(error))
+    {
+        return Results.BadRequest(new
+        {
+            message = "An error description is required."
+        });
+    }
+
+    var added = commandService.AddActiveError(error);
+
+    return Results.Ok(new
+    {
+        message = added
+            ? "Active error recorded."
+            : "This active error already exists.",
+        added
+    });
+});
+
+app.MapDelete("/api/commands/errors", (
+    string error,
+    CommandProcessingService commandService) =>
+{
+    var removed = commandService.ResolveActiveError(error);
+
+    return Results.Ok(new
+    {
+        message = removed
+            ? "Active error resolved."
+            : "The active error was not found.",
+        removed
+    });
+});
+
+app.MapPost("/api/commands/telemetry-history", (
+    TelemetryReading reading,
+    CommandProcessingService commandService) =>
+{
+    if (reading.SensorId <= 0)
+    {
+        return Results.BadRequest(new
+        {
+            message = "A valid sensor ID is required."
+        });
+    }
+
+    reading.Timestamp = DateTime.UtcNow;
+
+    commandService.StoreTelemetry(reading);
+
+    return Results.Created(
+        "/api/commands/telemetry-history",
+        new
+        {
+            message = "Telemetry stored successfully.",
+            reading
+        });
+});
+
+app.MapGet("/api/commands/telemetry-history", (
+    CommandProcessingService commandService) =>
+{
+    return Results.Ok(commandService.GetTelemetryHistory());
+});
+
+app.MapGet("/api/predictive-actions", (
+    PredictiveActionService predictiveActionService) =>
+{
+    var actions = predictiveActionService.GenerateActions();
+
+    return Results.Ok(new
+    {
+        generatedAt = DateTime.UtcNow,
+        totalActions = actions.Count,
+        actions
+    });
 });
 
 app.Run();
