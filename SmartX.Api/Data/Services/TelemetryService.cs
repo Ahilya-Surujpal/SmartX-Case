@@ -1,21 +1,43 @@
-﻿
+﻿using System.Globalization;
 using System.Text.Json;
 using SmartX.Api.Data;
+using SmartX.Api.Data.Part2;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
 
-// Handles telemetry retrieval, FIFO ingestion, generic packets,
-// and power calculations.
 public class TelemetryService
 {
     private readonly Queue<TelemetryReading> _incomingQueue = new();
     private readonly object _queueLock = new();
 
-    // Adds an incoming reading to the FIFO queue.
+    private readonly SensorService _sensorService;
+    private readonly CommandProcessingService _commandService;
+
+    public TelemetryService(
+        SensorService sensorService,
+        CommandProcessingService commandService)
+    {
+        _sensorService = sensorService;
+        _commandService = commandService;
+    }
+
     public TelemetryReading EnqueueReading(TelemetryReading reading)
     {
+        ArgumentNullException.ThrowIfNull(reading);
         reading.Timestamp = DateTime.UtcNow;
+
+        // Critical telemetry is processed immediately rather than
+        // waiting behind ordinary readings in the FIFO queue.
+        var sensor = _sensorService.GetSensorById(reading.SensorId);
+
+        if (TryGetCriticalAlert(reading, sensor, out var alert,
+                out var commandType, out var commandValue))
+        {
+            SaveReading(reading, detectCritical: false);
+            ProcessCriticalAlert(reading, sensor!, alert, commandType, commandValue);
+            return reading;
+        }
 
         lock (_queueLock)
         {
@@ -25,9 +47,10 @@ public class TelemetryService
         return reading;
     }
 
-    // Processes the oldest queued reading and saves it to history.
     public TelemetryReading? ProcessNextReading()
     {
+        TelemetryReading reading;
+
         lock (_queueLock)
         {
             if (_incomingQueue.Count == 0)
@@ -35,14 +58,13 @@ public class TelemetryService
                 return null;
             }
 
-            var reading = _incomingQueue.Dequeue();
-            TelemetryData.Readings.Add(reading);
-
-            return reading;
+            reading = _incomingQueue.Dequeue();
         }
+
+        SaveReading(reading);
+        return reading;
     }
 
-    // Returns the current number of readings awaiting processing.
     public int GetIncomingQueueCount()
     {
         lock (_queueLock)
@@ -51,7 +73,6 @@ public class TelemetryService
         }
     }
 
-    // Returns queued readings in FIFO order without removing them.
     public List<TelemetryReading> GetIncomingQueue()
     {
         lock (_queueLock)
@@ -62,105 +83,354 @@ public class TelemetryService
 
     public List<TelemetryReading> GetAllReadings()
     {
-        return TelemetryData.Readings
-            .OrderByDescending(reading => reading.Timestamp)
-            .ToList();
+        lock (_queueLock)
+        {
+            return TelemetryData.Readings
+                .OrderByDescending(r => r.Timestamp)
+                .ToList();
+        }
     }
 
     public List<TelemetryReading> GetReadingsBySensorId(int sensorId)
     {
-        return TelemetryData.Readings
-            .Where(reading => reading.SensorId == sensorId)
-            .OrderByDescending(reading => reading.Timestamp)
-            .ToList();
+        lock (_queueLock)
+        {
+            return TelemetryData.Readings
+                .Where(r => r.SensorId == sensorId)
+                .OrderByDescending(r => r.Timestamp)
+                .ToList();
+        }
     }
 
-    // Kept for compatibility with the existing Part 1 ingestion route.
     public TelemetryReading AddReading(TelemetryReading reading)
     {
+        ArgumentNullException.ThrowIfNull(reading);
         reading.Timestamp = DateTime.UtcNow;
-        TelemetryData.Readings.Add(reading);
 
+        SaveReading(reading);
         return reading;
+    }
+
+    private void SaveReading(
+        TelemetryReading reading,
+        bool detectCritical = true)
+    {
+        var sensor = _sensorService.GetSensorById(reading.SensorId);
+
+        if (sensor is not null &&
+            !string.IsNullOrWhiteSpace(sensor.MacAddress))
+        {
+            _commandService.RegisterDevice(sensor);
+
+            var registeredDevice =
+                _commandService.GetRegisteredDeviceByMacAddress(
+                    sensor.MacAddress);
+
+            if (registeredDevice is not null &&
+                string.IsNullOrWhiteSpace(reading.SensorName))
+            {
+                reading.SensorName = registeredDevice.Name;
+            }
+        }
+
+        lock (_queueLock)
+        {
+            TelemetryData.Readings.Add(reading);
+        }
+
+        _commandService.StoreTelemetry(reading);
+
+        if (detectCritical)
+        {
+            DetectCriticalConditions(reading, sensor);
+        }
+    }
+
+    private void DetectCriticalConditions(
+        TelemetryReading reading,
+        Sensor? sensor)
+    {
+        if (!TryGetCriticalAlert(
+                reading,
+                sensor,
+                out var alert,
+                out var commandType,
+                out var commandValue))
+        {
+            return;
+        }
+
+        ProcessCriticalAlert(
+            reading,
+            sensor!,
+            alert,
+            commandType,
+            commandValue);
+    }
+
+    private static bool TryGetCriticalAlert(
+        TelemetryReading reading,
+        Sensor? sensor,
+        out string alert,
+        out string commandType,
+        out string commandValue)
+    {
+        alert = string.Empty;
+        commandType = string.Empty;
+        commandValue = string.Empty;
+
+        if (sensor is null ||
+            !TryGetNumericValue(reading.Value, out var value))
+        {
+            return false;
+        }
+
+        var sensorType = sensor.Type ?? string.Empty;
+        var sensorName = sensor.Name ?? "Unknown sensor";
+
+        if (sensorType.Contains(
+                "Power",
+                StringComparison.OrdinalIgnoreCase) &&
+            value > 5000)
+        {
+            alert =
+                $"Critical power spike detected: {sensorName} " +
+                $"reported {value:0.##} W.";
+
+            commandType = "EmergencyStop";
+            commandValue = "On";
+            return true;
+        }
+
+        if ((sensorType.Contains(
+                 "Moisture",
+                 StringComparison.OrdinalIgnoreCase) ||
+             sensorType.Contains(
+                 "Soil",
+                 StringComparison.OrdinalIgnoreCase)) &&
+            value < 30)
+        {
+            alert =
+                $"Critical moisture drop detected: {sensorName} " +
+                $"reported {value:0.##}%.";
+
+            commandType = "ActivatePump";
+            commandValue = "On";
+            return true;
+        }
+
+        if (sensorType.Contains(
+                "Temperature",
+                StringComparison.OrdinalIgnoreCase) &&
+            value > 35)
+        {
+            alert =
+                $"High temperature detected: {sensorName} " +
+                $"reported {value:0.##} degrees.";
+
+            commandType = "EmergencyStop";
+            commandValue = "On";
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ProcessCriticalAlert(
+        TelemetryReading reading,
+        Sensor sensor,
+        string alert,
+        string commandType,
+        string commandValue)
+    {
+        _commandService.AddActiveError(alert);
+
+        if (string.IsNullOrWhiteSpace(sensor.MacAddress))
+        {
+            return;
+        }
+
+        _commandService.RegisterDevice(sensor);
+
+        var criticalCommand = new DeviceCommand
+        {
+            SensorId = sensor.Id,
+            DeviceName = sensor.Name,
+            MacAddress = sensor.MacAddress,
+            CommandType = commandType,
+            Value = commandValue,
+            Message = alert
+        };
+
+        // Priority commands bypass normal pending commands.
+        _commandService.SubmitCommand(
+            criticalCommand,
+            isCritical: true);
+
+        // Process the highest-priority pending command immediately.
+        // Normal commands remain in the FIFO queue.
+        _commandService.ProcessNextCommand();
     }
 
     public object CreateTelemetryPacket(TelemetryReading reading)
     {
-        return reading.DataType.ToLowerInvariant() switch
+        ArgumentNullException.ThrowIfNull(reading);
+
+        var dataType = reading.DataType?.Trim().ToLowerInvariant();
+
+        return dataType switch
         {
-            "float" => new TelemetryPacket<float>
-            {
-                SensorId = reading.SensorId,
-                SensorName = reading.SensorName,
-                Value = ConvertTelemetryValue<float>(reading.Value),
-                Timestamp = reading.Timestamp,
-                Unit = reading.Unit
-            },
+            "float" or "single" => CreateTypedPacket(
+                reading,
+                ConvertTelemetryValue<float>(reading.Value)),
 
-            "int" => new TelemetryPacket<int>
-            {
-                SensorId = reading.SensorId,
-                SensorName = reading.SensorName,
-                Value = ConvertTelemetryValue<int>(reading.Value),
-                Timestamp = reading.Timestamp,
-                Unit = reading.Unit
-            },
+            "double" => CreateTypedPacket(
+                reading,
+                ConvertTelemetryValue<double>(reading.Value)),
 
-            "bool" => new TelemetryPacket<bool>
-            {
-                SensorId = reading.SensorId,
-                SensorName = reading.SensorName,
-                Value = ConvertTelemetryValue<bool>(reading.Value),
-                Timestamp = reading.Timestamp,
-                Unit = reading.Unit
-            },
+            "int" or "integer" or "int32" => CreateTypedPacket(
+                reading,
+                ConvertTelemetryValue<int>(reading.Value)),
+
+            "bool" or "boolean" => CreateTypedPacket(
+                reading,
+                ConvertTelemetryValue<bool>(reading.Value)),
+
+            "string" => CreateTypedPacket(
+                reading,
+                ConvertTelemetryValue<string>(reading.Value)),
 
             _ => throw new ArgumentException(
                 $"Unsupported telemetry data type: {reading.DataType}")
         };
     }
 
+    private static object CreateTypedPacket<T>(
+        TelemetryReading reading,
+        T value)
+    {
+        return new
+        {
+            reading.SensorId,
+            reading.SensorName,
+            Value = value,
+            reading.DataType,
+            reading.Unit,
+            reading.Timestamp
+        };
+    }
+
     public PowerReading CalculateTotalPower()
     {
-        var powerReadings = TelemetryData.Readings
-            .Where(reading => reading.DataType == "int" &&
-                              reading.Unit == "W")
-            .Select(reading => new PowerReading(
-                ConvertTelemetryValueToDouble(reading.Value)))
-            .ToList();
+        List<TelemetryReading> readings;
 
-        var totalPower = new PowerReading(0);
-
-        foreach (var reading in powerReadings)
+        lock (_queueLock)
         {
-            totalPower += reading;
+            readings = TelemetryData.Readings.ToList();
         }
 
-        return totalPower;
+        double totalWatts = 0;
+
+        foreach (var reading in readings)
+        {
+            var sensor = _sensorService.GetSensorById(reading.SensorId);
+
+            if (sensor is null ||
+                !sensor.Type.Contains(
+                    "Power",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (TryGetNumericValue(reading.Value, out var watts))
+            {
+                totalWatts += watts;
+            }
+        }
+
+        return new PowerReading(totalWatts);
     }
 
     private static T ConvertTelemetryValue<T>(object? value)
     {
-        if (value is JsonElement jsonElement)
+        try
         {
-            return jsonElement.Deserialize<T>()!;
-        }
+            if (value is JsonElement jsonElement)
+            {
+                var result = jsonElement.Deserialize<T>();
 
-        return (T)Convert.ChangeType(value, typeof(T));
+                if (result is null)
+                {
+                    throw new ArgumentException(
+                        "Telemetry value cannot be null.");
+                }
+
+                return result;
+            }
+
+            if (value is T typedValue)
+            {
+                return typedValue;
+            }
+
+            if (value is null)
+            {
+                throw new ArgumentException(
+                    "Telemetry value cannot be null.");
+            }
+
+            return (T)Convert.ChangeType(
+                value,
+                typeof(T),
+                CultureInfo.InvariantCulture);
+        }
+        catch (Exception ex) when (
+            ex is FormatException ||
+            ex is InvalidCastException ||
+            ex is OverflowException ||
+            ex is JsonException)
+        {
+            throw new ArgumentException(
+                $"Cannot convert telemetry value to {typeof(T).Name}.",
+                ex);
+        }
     }
 
-    private static double ConvertTelemetryValueToDouble(object? value)
+    private static bool TryGetNumericValue(
+        object? value,
+        out double numericValue)
     {
+        numericValue = 0;
+
+        if (value is null)
+        {
+            return false;
+        }
+
         if (value is JsonElement jsonElement)
         {
             if (jsonElement.ValueKind == JsonValueKind.Number)
             {
-                return jsonElement.GetDouble();
+                return jsonElement.TryGetDouble(out numericValue);
             }
 
-            return 0;
+            if (jsonElement.ValueKind == JsonValueKind.String)
+            {
+                return double.TryParse(
+                    jsonElement.GetString(),
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out numericValue);
+            }
+
+            return false;
         }
 
-        return Convert.ToDouble(value);
+        return double.TryParse(
+            Convert.ToString(value, CultureInfo.InvariantCulture),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out numericValue);
     }
 }
