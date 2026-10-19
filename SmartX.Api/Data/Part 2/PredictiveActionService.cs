@@ -10,7 +10,7 @@ namespace SmartX.Api.Data.Part2;
 // Referenced for the LIFO collection behaviour.
 // https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1
 
-
+//Guide Notes have been made!!
 // Analyses telemetry and executed commands to generate
 // predictive recommendations for the Smart-X dashboard.
 public class PredictiveActionService
