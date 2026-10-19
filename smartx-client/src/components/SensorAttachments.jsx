@@ -70,23 +70,33 @@ function SensorAttachments({ sensors }) {
       formData.append('file', selectedFile)
 
       const response = await fetch(
-        `http://localhost:5126/api/sensors/${selectedSensorId}/attachments`,
+        `http://localhost:5126/api/attachments?sensorId=${selectedSensorId}`,
         {
           method: 'POST',
           body: formData
         }
       )
 
-      const data = await response.json()
+      const responseText = await response.text()
+
+      let data = null
+
+      if (responseText) {
+        try {
+          data = JSON.parse(responseText)
+        } catch {
+          data = null
+        }
+      }
 
       if (!response.ok) {
         throw new Error(
-          data.message || 'Unable to upload the attachment.'
+          data?.message || 'Unable to upload the attachment.'
         )
       }
 
       setMessage(
-        `Attachment "${data.fileName}" uploaded successfully.`
+        `Attachment "${data?.fileName || selectedFile.name}" uploaded successfully.`
       )
 
       setSelectedFile(null)
