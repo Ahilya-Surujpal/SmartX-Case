@@ -3,7 +3,7 @@ using SmartX.Api.Data;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-// Handles file uploads and attachment retrieval for registered sensors.
+// Handles file uploads and attachment retrieval for registered sensors.cd smartx-client
 public class AttachmentService
 {
     private readonly string _uploadFolder;
