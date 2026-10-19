@@ -5,7 +5,7 @@ using SmartX.Api.Data.Part2;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-
+//Guide Notes have been Made!!
 public class TelemetryService
 {
     private readonly Queue<TelemetryReading> _incomingQueue = new();
