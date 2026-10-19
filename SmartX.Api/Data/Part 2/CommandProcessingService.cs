@@ -4,8 +4,9 @@ using SmartX.Api.Services;
 
 namespace SmartX.Api.Data.Part2;
 
-// Coordinates command processing, registered-device lookup,
-// telemetry history, active errors, and command undo.
+// Code attribution: Microsoft Learn (n.d.), PriorityQueue<TElement, TPriority>
+// documentation. Used as a reference for priority-based command processing.
+// https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2
 public class CommandProcessingService
 {
     private readonly Queue<DeviceCommand> _commandQueue = new();
@@ -16,19 +17,19 @@ public class CommandProcessingService
 
     private readonly List<DeviceCommand> _commandAuditTrail = new();
 
-    // Registered devices indexed by MAC address.
+    
     private readonly Dictionary<string, Sensor> _devices =
         new(StringComparer.OrdinalIgnoreCase);
 
-    // Most recently processed command for each device.
+
     private readonly Dictionary<string, DeviceCommand> _latestCommandsByMac =
         new(StringComparer.OrdinalIgnoreCase);
 
-    // Historical telemetry organised by timestamp.
+    
     private readonly SortedDictionary<DateTime, List<TelemetryReading>>
         _telemetryHistory = new();
 
-    // Stores unique active errors.
+
     private readonly HashSet<string> _activeErrors =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -216,8 +217,7 @@ public class CommandProcessingService
             command.Status = "Undone";
             command.Message = "Command was undone.";
 
-            // Retain the command in the audit trail.
-            // Do not remove its execution record.
+          
             if (!string.IsNullOrWhiteSpace(command.MacAddress))
             {
                 var macAddress = command.MacAddress.Trim();
