@@ -228,4 +228,43 @@ The Part 2 demonstration presents the Smart-X dashboard, telemetry queue, comman
 
 The demonstration video link: 
 
+## Part 2 Testing Instructions
 
+### 1. Start the Application
+
+Start the Smart-X backend API and React frontend using the setup instructions above. Ensure the API is running at `http://localhost:5126` and use the frontend development URL printed by Vite.
+
+### 2. Test the Telemetry Queue
+
+1. Submit a normal telemetry reading through the frontend or the relevant API endpoint.
+2. Retrieve the telemetry queue and confirm that the reading is waiting to be processed.
+3. Check the queue count.
+4. Process the next reading and confirm that it is removed from the pending queue and recorded as processed.
+
+### 3. Test Critical Alert Handling
+
+1. Submit a power reading of `5200 W` for the registered power sensor, using the request format supported by the API.
+2. Check the Active Alerts section for the high power consumption alert.
+3. Check the command history for the associated critical command.
+4. Submit the same critical reading again and check that duplicate active alerts are not created.
+
+### 4. Test Command Processing and History
+
+1. Submit a normal device command through the command stream interface.
+2. Submit a critical command and inspect the command processing results.
+3. Review the command history to verify command details, status and timestamps.
+4. Use the undo control and verify the resulting command status.
+
+### 5. Test Device Lookups and Telemetry History
+
+Use the relevant API endpoints to retrieve a device's latest command using its MAC address and inspect timestamp-organised telemetry history.
+
+### 6. Test Predictive Actions
+
+Send a high power reading and request the predictive actions endpoint. Verify that the response contains the generated recommendation, including its severity, observed value and suggested action.
+
+### 7. Postman API Tests
+
+The exported Postman collection is provided in the repository under the documentation folder. Use it to execute the included API requests and inspect their responses.
+
+Note: The application simulates IoT devices and commands. Commands do not directly control physical hardware.
