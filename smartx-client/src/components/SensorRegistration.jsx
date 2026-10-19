@@ -52,7 +52,9 @@ function SensorRegistration({ onSensorRegistered }) {
         throw new Error(validationMessage)
       }
 
-      setMessage(`Sensor "${data.name}" was registered successfully.`)
+      setMessage(
+        `Sensor registered successfully. "${data.name}" has been added to the Smart-X monitoring network.`
+      )
 
       setFormData({
         name: '',
