@@ -1,270 +1,571 @@
-# Smart-X IoT Data Ingestion & Validation Gateway
+# Smart-X IoT Monitoring, Data Ingestion and Mesh Routing Platform
 
-## PROG7312 Part 1
+## PROG7312 Programming Project of Evidence (Parts 1, 2 and 3)
 
-Smart-X is an IoT monitoring and data ingestion system developed for PROG7312 Part 1. The application consists of a .NET 10 Web API backend and a React frontend dashboard.
+Smart-X is an IoT monitoring and management platform developed for PROG7312. The application simulates a distributed Internet of Things (IoT) environment in which sensors transmit telemetry to a central gateway for monitoring, processing and analysis.
 
-The system simulates telemetry from distributed IoT sensors and allows users to register sensors, view telemetry, receive context-aware feedback, and attach files to sensor profiles.
+The system consists of a **.NET 10 ASP.NET Core Minimal API backend** and a **React frontend built with Vite**.
+
+The project was developed incrementally across three assessment parts:
+
+- **Part 1:** Sensor Data Ingestion and Validation.
+- **Part 2:** Real-Time Command Stream and Predictive Actions.
+- **Part 3:** Network Topology, Historical Telemetry Queries and Mesh Routing.
+
+The application uses in-memory data structures to demonstrate the required algorithms and processing techniques without relying on an external database.
+
+---
 
 ## Project Structure
 
 ```text
 SmartX/
 ├── SmartX.Api/
+│   ├── Data/
+│   │   ├── Part 2/
+│   │   ├── Part 3/
+│   │   └── Services/
+│   ├── Models/
+│   ├── Validators/
+│   ├── Program.cs
+│   └── SmartX.Api.csproj
+│
 ├── smartx-client/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   └── App.css
+│   ├── package.json
+│   └── package-lock.json
+│
 └── Documentation/
+    ├── Part 1 Research Report
+    ├── Postman Testing Evidence
+    └── Supporting Documentation
 ```
+
+---
 
 ## Technologies Used
 
-* .NET 10
-* ASP.NET Core Minimal API
-* C#
-* React
-* Vite
-* JavaScript
-* HTML and CSS
-* GitHub
+| Technology | Purpose |
+|---|---|
+| .NET 10 | Backend application framework |
+| ASP.NET Core Minimal API | REST API development |
+| C# | Backend logic and algorithms |
+| React | Frontend user interface |
+| Vite | Frontend development server and build tool |
+| JavaScript | Frontend functionality |
+| HTML and CSS | Interface structure and styling |
+| Postman | API endpoint testing |
+| Git and GitHub | Version control and source code management |
+| Visual Studio 2022 | Backend development environment |
 
-## SmartX.Api
+---
 
-The backend API is developed using ASP.NET Core Minimal APIs and .NET 10.
+## System Architecture
 
-It provides functionality for:
+Smart-X uses a client-server architecture.
 
-* Sensor registration and retrieval
-* Sensor validation
-* Telemetry ingestion and retrieval
-* Generic telemetry packets
-* Power aggregation using operator overloading
-* Multidimensional and jagged array processing
-* Recursive deployment hierarchy traversal
-* Custom telemetry collection management
-* Sensor file attachments
-* Context-aware telemetry processing
+The React frontend communicates with the ASP.NET Core backend through HTTP requests. The backend processes sensor information, manages telemetry and commands, performs algorithmic operations and returns responses to the frontend.
 
-## smartx-client
+**Main components:**
 
-The frontend dashboard is developed using React and Vite.
+1. React frontend dashboard.
+2. ASP.NET Core Minimal API.
+3. Sensor and telemetry services.
+4. Part 2 command processing and predictive action services.
+5. Part 3 AVL historical telemetry service.
+6. Network graph, traversal and routing services.
 
-It communicates with the Smart-X API to:
+### Application Modules
 
-* Display system status
-* Display registered sensors
-* Register new sensors
-* Display latest telemetry
-* Display context-aware system insights
-* Upload and retrieve sensor attachments
-* Provide a responsive monitoring interface
+| Module | Functionality |
+|---|---|
+| Part 1: Sensor Data Ingestion | Sensor registration, telemetry processing, validation and attachments |
+| Part 2: Command Stream | Queue management, command prioritisation, command history and predictive actions |
+| Part 3: Network Topology | Historical telemetry queries, network traversal and minimum spanning tree routing |
 
-## Documentation
+---
 
-The `Documentation` folder contains supporting documentation and evidence for the Part 1 assessment, including the research report and UI evidence.
+# Part 1: Sensor Data Ingestion and Validation
 
-## Requirements
+Part 1 established the foundation of the Smart-X application.
 
-Before running the project, make sure the following are installed:
+### Main Functionality
 
-* .NET 10 SDK
-* Node.js and npm
-* Visual Studio 2022 or another compatible .NET development environment
-* A modern web browser
-
-## Running the Backend API
-
-1. Open the `SmartX.Api` folder.
-
-2. Restore the .NET dependencies:
-
-```bash
-dotnet restore
-```
-
-3. Build the project:
-
-```bash
-dotnet build
-```
-
-4. Start the API:
-
-```bash
-dotnet run
-```
-
-The Smart-X API runs locally at:
-
-```text
-http://localhost:5126
-```
-
-## Running the React Client
-
-1. Open a terminal in the `smartx-client` folder.
-
-2. Install the required dependencies:
-
-```bash
-npm install
-```
-
-3. Start the React development server:
-
-```bash
-npm run dev
-```
-
-The Smart-X dashboard runs locally at:
-
-```text
-http://localhost:5173
-```
-
-## Part 1 Functionality
-
-The implemented Part 1 functionality includes:
-
-### Sensor Data Ingestion and Telemetry
-
-* Sensor registration
-* MAC address / device identification
-* Deployment location
-* Sensor category selection
-* Telemetry ingestion and retrieval
-* Sensor status monitoring
+- Register and retrieve IoT sensors.
+- Identify devices using MAC addresses.
+- Store sensor locations and categories.
+- Receive and retrieve telemetry readings.
+- Validate sensor information and telemetry data.
+- Upload and retrieve sensor attachments.
+- Display context-aware telemetry feedback.
+- Monitor sensor statuses through the dashboard.
 
 ### C# Programming Concepts
 
-* Generics using `TelemetryPacket<T>`
-* Operator overloading using `PowerReading`
-* Multidimensional arrays
-* Jagged arrays
-* Recursive deployment hierarchy traversal
-* Custom telemetry collection
+The implementation demonstrates the following concepts:
 
-### File Attachments
-
-Configuration files, deployment photos and hardware logs can be uploaded and associated with individual sensor profiles.
+| Concept | Implementation |
+|---|---|
+| Generics | `TelemetryPacket<T>` |
+| Operator Overloading | `PowerReading` |
+| Advanced Arrays | Multidimensional and jagged arrays |
+| Recursion | Deployment hierarchy traversal |
+| Custom Collections | Telemetry collection management |
 
 ### Context-Aware Feedback
 
 The dashboard provides feedback based on telemetry conditions, including high humidity, high power consumption and inactive irrigation valves.
 
-### Responsive UI
+---
 
-The dashboard adapts to smaller screen sizes while keeping important monitoring information accessible.
+# Part 2: Real-Time Command Stream and Predictive Actions
 
-## Demonstration Video
+Part 2 extended the platform by introducing advanced data structures for telemetry processing, command management and predictive monitoring.
 
-The completed PROG7312 Part 1 demonstration is available on YouTube:
+### Telemetry Queue Management
 
-[Watch the Smart-X Part 1 Demonstration](https://youtu.be/5Pl5qHdK92s?si=7ggmcgIv43eRCPQH)
+- Uses FIFO queues to manage incoming normal telemetry readings.
+- Processes readings in their arrival order.
+- Handles critical telemetry readings separately.
+- Tracks queued and processed readings.
+- Displays telemetry queue information through the dashboard.
 
-## Repository
+### Command Stream and History
 
-This repository contains the complete Smart-X Part 1 source code, React client, documentation and supporting project files.
+- Uses queues for normal device commands.
+- Uses priority queues to prioritise critical commands.
+- Uses stacks to maintain command history and support undo functionality.
+- Records command activity and execution status.
+- Uses dictionaries for efficient device lookups.
 
-## PROG7312 Part 2
+### Predictive Actions and Alerts
 
-Part 2 extends the Smart-X IoT monitoring platform with telemetry queue management, command processing, critical command prioritisation, command history and predictive actions. The implementation uses C# data structures to manage sensor readings and device commands without relying on an external database.
-
-### Part 2 Functionality
-
-#### Telemetry Queue Management
-
-- Manages incoming sensor readings using a first-in, first-out queue.
-- Processes normal telemetry readings in their arrival order.
-- Handles critical readings separately to support urgent alert handling.
-- Tracks queued readings and processed telemetry.
-- Displays queue information and recorded readings through the React dashboard.
-
-#### Command Stream and History
-
-- Manages normal device commands using a queue.
-- Prioritises critical commands using a priority queue.
-- Records command activity and supports undo functionality.
-- Tracks device commands and their execution status.
-- Provides command history for reviewing previous activity.
-
-#### Active Alerts and Predictive Actions
-
-- Identifies critical telemetry conditions, including unusually high power consumption.
-- Prevents duplicate active alerts for the same ongoing issue.
-- Generates recommendations based on sensor readings and detected conditions.
+- Identifies critical telemetry conditions.
+- Detects unusually high power consumption.
+- Prevents duplicate active alerts for ongoing issues.
+- Generates recommendations based on detected conditions.
 - Displays active alerts and predictive insights through the dashboard.
-
-#### Dashboard Search and Filtering
-
-- Provides dashboard controls to help users find relevant command entries.
-- Supports filtering command information according to the available filter options.
-- Organises command information to improve monitoring and review.
 
 ### Data Structures Used
 
-The Part 2 implementation uses the following C# data structures:
-
-| Data structure | Purpose |
+| Data Structure | Purpose |
 |---|---|
-| `Queue<T>` | Maintains normal telemetry readings or commands in first-in, first-out order. |
-| `PriorityQueue<TElement, TPriority>` | Gives critical commands priority over normal queued commands. |
-| `Stack<T>` | Maintains command history to support undo functionality. |
-| `Dictionary<TKey, TValue>` | Provides keyed lookups for devices and their associated command information. |
-| `SortedDictionary<TKey, TValue>` | Organises telemetry history by timestamp. |
-| `HashSet<T>` | Tracks unique active errors and disconnected-node identifiers. |
+| `Queue<T>` | First-in, first-out processing |
+| `PriorityQueue<TElement, TPriority>` | Critical command prioritisation |
+| `Stack<T>` | Command history and undo operations |
+| `Dictionary<TKey, TValue>` | Key-based device and command lookups |
+| `SortedDictionary<TKey, TValue>` | Ordered telemetry history |
+| `HashSet<T>` | Unique error and identifier tracking |
 
-These structures support efficient processing, lookup, prioritisation, history management and duplicate detection within the Smart-X application.
+---
 
-### Part 2 Backend API Testing
+# Part 3: Network Topology and Mesh Routing
 
-The backend is tested using Postman to verify that API requests reach the Smart-X API and that the relevant endpoints return responses.
+Part 3 extends Smart-X by introducing tree-based historical telemetry indexing and graph-based network routing.
 
-The Postman collection will be included in the repository as supporting evidence of the backend API testing performed for Part 2.
+The network is represented as a simulated wireless mesh containing sensor devices and a central gateway.
 
-Testing covers the relevant telemetry, command-processing and predictive-action functionality implemented in the API.
+## 1. AVL Tree: Historical Telemetry Queries
+
+The application uses an **AVL Tree** to index historical telemetry readings by timestamp.
+
+An AVL Tree is a self-balancing binary search tree. It maintains balance through rotations when new readings are inserted.
+
+### Implementation
+
+The `TelemetryAvlTreeService` provides:
+
+- Timestamp-based telemetry indexing.
+- Automatic balancing through AVL rotations.
+- Handling of readings with duplicate timestamps.
+- Historical queries between specified start and end times.
+- Optional filtering by sensor ID.
+- Reading count retrieval.
+
+The implementation supports the four AVL rotation cases:
+
+- Left-Left (LL).
+- Right-Right (RR).
+- Left-Right (LR).
+- Right-Left (RL).
+
+### Historical Query API
+
+```http
+GET /api/telemetry/history
+```
+
+Example:
+
+```http
+GET /api/telemetry/history?startTime=2026-11-13T07:30:00Z&endTime=2026-11-13T07:35:00Z&sensorId=1
+```
+
+The endpoint returns readings within the requested timestamp range and can optionally filter results by sensor ID.
+
+Additional endpoint:
+
+```http
+GET /api/telemetry/history/count
+```
+
+This returns the total number of readings indexed in the AVL Tree.
+
+## 2. Weighted Graph: Network Topology
+
+The Smart-X wireless mesh is represented using a weighted, undirected graph.
+
+Each vertex represents a sensor or the central gateway. Each edge represents a wireless connection between two devices.
+
+### Graph Components
+
+**NetworkNode**
+
+Represents a sensor or gateway and stores:
+
+- Unique node identifier.
+- Sensor ID, where applicable.
+- Device name.
+- MAC address.
+- Node type.
+- Operational status.
+- Location.
+- Last-seen timestamp.
+
+**NetworkConnection**
+
+Represents a wireless connection and stores:
+
+- Connection identifier.
+- Source and destination node identifiers.
+- Simulated energy cost.
+- Connection status.
+- Signal strength.
+- Last-updated timestamp.
+
+### Weighted Adjacency List
+
+The `NetworkGraphService` manages the graph using dictionaries and adjacency lists.
+
+This allows the application to retrieve connected devices and their associated wireless links.
+
+Connection weights represent simulated transmission energy costs. Lower weights represent less expensive transmission links.
+
+The graph supports multiple alternative connections, allowing the application to model a mesh rather than a simple star network.
+
+## 3. Breadth-First Search (BFS)
+
+The `NetworkTraversalService` implements Breadth-First Search to identify devices reachable from a selected starting node.
+
+BFS uses a queue and a visited set to traverse connected nodes level by level.
+
+### Functionality
+
+- Identifies reachable network devices.
+- Determines which sensors are disconnected from the gateway.
+- Excludes offline devices from operational traversal.
+- Identifies network connectivity from a selected starting node.
+
+API endpoint:
+
+```http
+GET /api/network/traversal/{startNodeId}
+```
+
+Example:
+
+```http
+GET /api/network/traversal/GATEWAY-01
+```
+
+Disconnected-node endpoint:
+
+```http
+GET /api/network/disconnected/{startNodeId}
+```
+
+## 4. Prim's Minimum Spanning Tree (MST)
+
+The `NetworkRoutingService` implements Prim's Minimum Spanning Tree algorithm.
+
+The algorithm calculates a minimum-cost spanning structure connecting the operational nodes reachable from the selected starting node.
+
+A `PriorityQueue<TElement, TPriority>` is used as a min-heap to select the lowest-cost available connection.
+
+### Functionality
+
+- Selects connections with the lowest simulated energy costs.
+- Builds a minimum spanning tree for the reachable operational network.
+- Excludes offline devices from routing.
+- Calculates the total energy cost of the selected connections.
+- Returns the selected routes and their connection information.
+
+API endpoint:
+
+```http
+GET /api/network/mst/{startNodeId}
+```
+
+Example:
+
+```http
+GET /api/network/mst/GATEWAY-01
+```
+
+**Note:** A minimum spanning tree minimises the total cost of connecting all reachable operational nodes. It does not calculate the shortest path between every possible pair of devices.
+
+## 5. Dynamic Sensor Registration
+
+Newly registered sensors can be added to the existing mesh network.
+
+The application creates a corresponding network node and establishes simulated wireless connections to the gateway and available operational sensors.
+
+This allows the network topology to expand without manually recreating the graph.
+
+---
+
+# API Endpoints
+
+The following Part 3 endpoints are available:
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/telemetry/history` | Retrieve historical readings within a timestamp range |
+| GET | `/api/telemetry/history/count` | Retrieve the AVL indexed reading count |
+| GET | `/api/network/nodes` | Retrieve network nodes |
+| GET | `/api/network/connections` | Retrieve network connections |
+| GET | `/api/network/traversal/{startNodeId}` | Perform BFS traversal |
+| GET | `/api/network/disconnected/{startNodeId}` | Retrieve disconnected nodes |
+| GET | `/api/network/mst/{startNodeId}` | Calculate Prim's minimum spanning tree |
+
+Other existing Part 1 and Part 2 endpoints support sensor registration, telemetry ingestion, command processing, attachments and predictive actions.
+
+---
+
+# Installation and Setup Instructions
+
+## Requirements
+
+Install the following before running the application:
+
+- .NET 10 SDK.
+- Node.js and npm.
+- Visual Studio 2022 or another compatible development environment.
+- Git.
+- A modern web browser.
+
+## 1. Clone the Repository
+
+Open PowerShell or a terminal and run:
+
+```powershell
+git clone <YOUR-GITHUB-REPOSITORY-URL>
+```
+
+Navigate into the project directory:
+
+```powershell
+cd SmartX
+```
+
+## 2. Restore Backend Dependencies
+
+From the project root, run:
+
+```powershell
+dotnet restore .\SmartX.Api\SmartX.Api.csproj
+```
+
+## 3. Build the Backend
+
+Compile the API project:
+
+```powershell
+dotnet build .\SmartX.Api\SmartX.Api.csproj
+```
+
+Ensure the build completes successfully before continuing.
+
+## 4. Start the Backend API
+
+Run:
+
+```powershell
+dotnet run --project .\SmartX.Api\SmartX.Api.csproj
+```
+
+The backend API is configured to run at:
+
+```text
+http://localhost:5126
+```
+
+Keep the backend terminal open while using the application.
+
+## 5. Install Frontend Dependencies
+
+Open a second terminal and navigate to the frontend directory:
+
+```powershell
+cd smartx-client
+```
+
+Install the required npm packages:
+
+```powershell
+npm install
+```
+
+## 6. Start the React Frontend
+
+Run:
+
+```powershell
+npm run dev
+```
+
+Vite will display the frontend development URL in the terminal, usually:
+
+```text
+http://localhost:5173
+```
+
+Open the displayed URL in a browser.
+
+**Important:** Keep both the backend API and frontend development server running while using Smart-X.
+
+---
+
+# Testing Instructions
+
+The backend endpoints can be tested using Postman or another HTTP client.
+
+## Part 1 Testing
+
+Test sensor registration, telemetry ingestion, sensor retrieval, validation and file attachment functionality.
+
+## Part 2 Testing
+
+Test the following:
+
+1. Submit normal telemetry readings.
+2. Retrieve the telemetry queue.
+3. Process queued readings.
+4. Submit critical power readings.
+5. Inspect active alerts and predictive recommendations.
+6. Submit normal and critical device commands.
+7. Review command history and undo functionality.
+8. Test device lookups and telemetry history.
+
+## Part 3 Testing
+
+### Historical Telemetry
+
+Submit a telemetry reading using:
+
+```http
+POST /api/telemetry
+```
+
+Example JSON body:
+
+```json
+{
+  "sensorId": 1,
+  "sensorName": "Hydroponic-Temp-A01",
+  "value": 24.6,
+  "dataType": "Temperature",
+  "unit": "°C",
+  "timestamp": "2026-11-13T07:00:00Z"
+}
+```
+
+Check the indexed reading count:
+
+```http
+GET /api/telemetry/history/count
+```
+
+Retrieve the reading using the historical query endpoint.
+
+### Network Topology
+
+Test the following endpoints:
+
+```http
+GET /api/network/nodes
+```
+
+```http
+GET /api/network/connections
+```
+
+### BFS Traversal
+
+```http
+GET /api/network/traversal/GATEWAY-01
+```
+
+### Disconnected Devices
+
+```http
+GET /api/network/disconnected/GATEWAY-01
+```
+
+### Prim's Minimum Spanning Tree
+
+```http
+GET /api/network/mst/GATEWAY-01
+```
+
+### Dynamic Sensor Registration
+
+Register a new sensor through the sensor registration endpoint and verify that it appears in the network node and connection responses.
+
+---
+
+# Important Implementation Notes
+
+- Smart-X is a simulated IoT environment. Commands do not directly control physical hardware.
+- The application currently uses in-memory data structures rather than a persistent database.
+- Telemetry readings, network nodes and command information are reset when the backend application restarts.
+- Historical readings are indexed when they are saved to the telemetry service. Queued readings must be processed before they enter the historical index.
+- Network energy costs are simulated values used to demonstrate weighted graph routing.
+- The Prim MST is calculated for the operational nodes reachable from the selected starting node.
+
+---
+
+# Demonstration Videos
+
+### Part 1 Demonstration
+
+[Watch the Smart-X Part 1 Demonstration](https://youtu.be/5Pl5qHdK92s)
 
 ### Part 2 Demonstration
 
-The Part 2 demonstration presents the Smart-X dashboard, telemetry queue, command stream, active alerts, predictive recommendations and relevant backend implementation.
+[Watch the Smart-X Part 2 Demonstration](https://youtu.be/5dGm7DlJEy0)
 
-The demonstration video link: https://youtu.be/5dGm7DlJEy0?si=GvN9s_qyygw9SG6S 
+### Part 3 Demonstration
 
-## Part 2 Testing Instructions
+The Part 3 demonstration will showcase the AVL historical telemetry queries, network topology dashboard, BFS connectivity traversal, Prim's minimum spanning tree and dynamic sensor registration.
 
-### 1. Start the Application
+---
 
-Start the Smart-X backend API and React frontend using the setup instructions above. Ensure the API is running at `http://localhost:5126` and use the frontend development URL printed by Vite.
+# Repository
 
-### 2. Test the Telemetry Queue
+The complete Smart-X source code, including the .NET backend, React frontend and supporting documentation, is maintained in the project's GitHub repository.
 
-1. Submit a normal telemetry reading through the frontend or the relevant API endpoint.
-2. Retrieve the telemetry queue and confirm that the reading is waiting to be processed.
-3. Check the queue count.
-4. Process the next reading and confirm that it is removed from the pending queue and recorded as processed.
+The repository contains the development history and commits made throughout Parts 1, 2 and 3.
 
-### 3. Test Critical Alert Handling
+---
 
-1. Submit a power reading of `5200 W` for the registered power sensor, using the request format supported by the API.
-2. Check the Active Alerts section for the high power consumption alert.
-3. Check the command history for the associated critical command.
-4. Submit the same critical reading again and check that duplicate active alerts are not created.
+# Conclusion
 
-### 4. Test Command Processing and History
+Smart-X demonstrates the development of an integrated IoT monitoring platform using .NET 10, C#, React and advanced data structures.
 
-1. Submit a normal device command through the command stream interface.
-2. Submit a critical command and inspect the command processing results.
-3. Review the command history to verify command details, status and timestamps.
-4. Use the undo control and verify the resulting command status.
+Across the three assessment parts, the application progresses from sensor data ingestion and validation to command processing, predictive monitoring, historical telemetry indexing and wireless mesh network routing.
 
-### 5. Test Device Lookups and Telemetry History
-
-Use the relevant API endpoints to retrieve a device's latest command using its MAC address and inspect timestamp-organised telemetry history.
-
-### 6. Test Predictive Actions
-
-Send a high power reading and request the predictive actions endpoint. Verify that the response contains the generated recommendation, including its severity, observed value and suggested action.
-
-### 7. Postman API Tests
-
-The exported Postman collection is provided in the repository under the documentation folder. Use it to execute the included API requests and inspect their responses.
-
-Note: The application simulates IoT devices and commands. Commands do not directly control physical hardware.
+The final implementation combines these modules into a single application, demonstrating the use of data structures and algorithms in a simulated IoT monitoring environment.
