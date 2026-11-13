@@ -39,9 +39,6 @@ SmartX/
 │   └── package-lock.json
 │
 └── Documentation/
-    ├── Part 1 Research Report
-    ├── Postman Testing Evidence
-    └── Supporting Documentation
 ```
 
 ---
@@ -54,7 +51,7 @@ SmartX/
 | ASP.NET Core Minimal API | REST API development |
 | C# | Backend logic and algorithms |
 | React | Frontend user interface |
-| Vite | Frontend development server and build tool |
+| Vite | Frontend development server |
 | JavaScript | Frontend functionality |
 | HTML and CSS | Interface structure and styling |
 | Postman | API endpoint testing |
@@ -69,7 +66,7 @@ Smart-X uses a client-server architecture.
 
 The React frontend communicates with the ASP.NET Core backend through HTTP requests. The backend processes sensor information, manages telemetry and commands, performs algorithmic operations and returns responses to the frontend.
 
-**Main components:**
+The main components include:
 
 1. React frontend dashboard.
 2. ASP.NET Core Minimal API.
@@ -104,8 +101,6 @@ Part 1 established the foundation of the Smart-X application.
 - Monitor sensor statuses through the dashboard.
 
 ### C# Programming Concepts
-
-The implementation demonstrates the following concepts:
 
 | Concept | Implementation |
 |---|---|
@@ -157,7 +152,7 @@ Part 2 extended the platform by introducing advanced data structures for telemet
 | `PriorityQueue<TElement, TPriority>` | Critical command prioritisation |
 | `Stack<T>` | Command history and undo operations |
 | `Dictionary<TKey, TValue>` | Key-based device and command lookups |
-| `SortedDictionary<TKey, TValue>` | Ordered telemetry history |
+| `SortedDictionary<TKey, TValue>` | Organised telemetry history |
 | `HashSet<T>` | Unique error and identifier tracking |
 
 ---
@@ -362,13 +357,13 @@ Install the following before running the application:
 Open PowerShell or a terminal and run:
 
 ```powershell
-git clone <YOUR-GITHUB-REPOSITORY-URL>
+git clone https://github.com/EMKNDN/emkndn-prog7312-g2-2026-prog7312-poe-st1028509.git
 ```
 
 Navigate into the project directory:
 
 ```powershell
-cd SmartX
+cd emkndn-prog7312-g2-2026-prog7312-poe-st1028509
 ```
 
 ## 2. Restore Backend Dependencies
@@ -397,7 +392,7 @@ Run:
 dotnet run --project .\SmartX.Api\SmartX.Api.csproj
 ```
 
-The backend API is configured to run at:
+The backend API runs locally at:
 
 ```text
 http://localhost:5126
@@ -427,13 +422,11 @@ Run:
 npm run dev
 ```
 
-Vite will display the frontend development URL in the terminal, usually:
+Open the following URL in your browser:
 
 ```text
 http://localhost:5173
 ```
-
-Open the displayed URL in a browser.
 
 **Important:** Keep both the backend API and frontend development server running while using Smart-X.
 
@@ -557,6 +550,8 @@ The Part 3 demonstration will showcase the AVL historical telemetry queries, net
 # Repository
 
 The complete Smart-X source code, including the .NET backend, React frontend and supporting documentation, is maintained in the project's GitHub repository.
+
+[View the Smart-X GitHub Repository](https://github.com/EMKNDN/emkndn-prog7312-g2-2026-prog7312-poe-st1028509)
 
 The repository contains the development history and commits made throughout Parts 1, 2 and 3.
 
