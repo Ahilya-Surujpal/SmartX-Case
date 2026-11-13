@@ -1,0 +1,402 @@
+{
+  "info": {
+    "_postman_id": "fd4fb481-a77c-456f-ac20-4fe5ac8d6b3b",
+    "name": "SmartX Part 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57042517",
+    "_collection_link": "https://go.postman.co/collection/57042517-fd4fb481-a77c-456f-ac20-4fe5ac8d6b3b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "http://localhost:5126/api/telemetry",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"sensorId\": 1,\r\n  \"sensorName\": \"Hydroponic-Temp-A01\",\r\n  \"value\": 24.6,\r\n  \"dataType\": \"Temperature\",\r\n  \"unit\": \"°C\",\r\n  \"timestamp\": \"2026-11-13T07:00:00Z\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify the AVL tree",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry/history/count",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry",
+            "history",
+            "count"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry/history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry/history?startTime=2026-11-13T07:30:00Z&endTime=2026-11-13T07:35:00Z&sensorId=1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "2026-11-13T07:30:00Z"
+            },
+            {
+              "key": "endTime",
+              "value": "2026-11-13T07:35:00Z"
+            },
+            {
+              "key": "sensorId",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry/history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry/history?startTime=2026-11-13T07:30:00Z&endTime=2026-11-13T07:35:00Z&sensorId=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "2026-11-13T07:30:00Z"
+            },
+            {
+              "key": "endTime",
+              "value": "2026-11-13T07:35:00Z"
+            },
+            {
+              "key": "sensorId",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/network/mst/GATEWAY-01",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/network/mst/GATEWAY-01",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "network",
+            "mst",
+            "GATEWAY-01"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/network/traversal/GATEWAY-01",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/network/traversal/GATEWAY-01",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "network",
+            "traversal",
+            "GATEWAY-01"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/network/disconnected/GATEWAY-01",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/network/disconnected/GATEWAY-01",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "network",
+            "disconnected",
+            "GATEWAY-01"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/sensors",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"SmartX-Test-Sensor\",\r\n    \"macAddress\": \"AA:BB:CC:99:88:01\",\r\n    \"location\": \"Hydroponic Farm - Zone D\",\r\n    \"type\": \"Temperature\",\r\n    \"description\": \"Dynamic mesh integration test sensor\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/sensors",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "sensors"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/network/nodes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/network/nodes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "network",
+            "nodes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Dynamic mesh registration is fully verified.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/network/connections",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "network",
+            "connections"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sensorId\": 1,\r\n  \"sensorName\": \"Hydroponic-Temp-A01\",\r\n  \"value\": 24.6,\r\n  \"dataType\": \"double\",\r\n  \"unit\": \"°C\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry/history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry/history?startTime=2026-11-13T11:29:00Z&endTime=2026-11-13T11:30:00Z&sensorId=1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "2026-11-13T11:29:00Z"
+            },
+            {
+              "key": "endTime",
+              "value": "2026-11-13T11:30:00Z"
+            },
+            {
+              "key": "sensorId",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry/history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry/history?startTime=2026-11-13T11:29:00Z&endTime=2026-11-13T11:30:00Z&sensorId=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "2026-11-13T11:29:00Z"
+            },
+            {
+              "key": "endTime",
+              "value": "2026-11-13T11:30:00Z"
+            },
+            {
+              "key": "sensorId",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:5126/api/telemetry",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"sensorId\": 1,\r\n    \"sensorName\": \"Hydroponic-Temp-A01\",\r\n    \"value\": 24.6,\r\n    \"dataType\": \"double\",\r\n    \"unit\": \"°C\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5126/api/telemetry",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5126",
+          "path": [
+            "api",
+            "telemetry"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
