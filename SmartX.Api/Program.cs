@@ -3,6 +3,7 @@ using SmartX.Api.Data.Part2;
 using SmartX.Api.Models;
 using SmartX.Api.Services;
 using SmartX.Api.Validators;
+using SmartX.Api.Data.Part3;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,10 +40,14 @@ builder.Services.AddSingleton<DeploymentService>();
 builder.Services.AddSingleton<AttachmentService>();
 builder.Services.AddSingleton<CommandProcessingService>();
 builder.Services.AddSingleton<PredictiveActionService>();
+builder.Services.AddPart3Services();
 
 var app = builder.Build();
 
 app.UseCors("ReactFrontend");
+app.MapPart3Endpoints();
+app.InitialisePart3Network();
+
 
 app.MapGet("/api/status", () => Results.Ok(new
 {
@@ -116,29 +121,66 @@ app.MapGet("/api/telemetry/packet/{sensorId}", (
 });
 
 
+
 app.MapPost("/api/sensors", (
     Sensor sensor,
     SensorService sensorService,
-    CommandProcessingService commandService) =>
+    CommandProcessingService commandService,
+    NetworkGraphService networkGraphService) =>
 {
-    var validationErrors = SensorValidator.Validate(sensor);
-
-    if (validationErrors.Count > 0)
+    try
     {
-        return Results.BadRequest(new
+        var validationErrors = SensorValidator.Validate(sensor);
+
+        if (validationErrors.Count > 0)
         {
-            message = "Sensor validation failed.",
-            errors = validationErrors
-        });
+            return Results.BadRequest(new
+            {
+                message = "Sensor validation failed.",
+                errors = validationErrors
+            });
+        }
+
+        // Register the sensor in the existing sensor collection.
+        var registeredSensor = sensorService.RegisterSensor(sensor);
+
+        // Register the device with the Part 2 command service.
+        commandService.RegisterDevice(registeredSensor);
+
+        // Create the corresponding Part 3 network node.
+        var networkNode = new NetworkNode
+        {
+            NodeId = $"SENSOR-{registeredSensor.Id}",
+            Name = registeredSensor.Name,
+            SensorId = registeredSensor.Id,
+            MacAddress = registeredSensor.MacAddress,
+            NodeType = "Sensor",
+            Status = registeredSensor.Status,
+            Location = registeredSensor.Location,
+            LastSeen = registeredSensor.LastSeen
+        };
+
+        // Add the new sensor to the existing wireless mesh.
+        networkGraphService.AddSensorToMesh(networkNode);
+
+        return Results.Created(
+            $"/api/sensors/{registeredSensor.Id}",
+            new
+            {
+                message = "Sensor registered successfully and added to the Smart-X mesh.",
+                sensor = registeredSensor,
+                networkNode
+            });
     }
-
-    var registeredSensor = sensorService.RegisterSensor(sensor);
-    commandService.RegisterDevice(registeredSensor);
-
-    return Results.Created(
-        $"/api/sensors/{registeredSensor.Id}",
-        registeredSensor);
+    catch (Exception ex)
+    {
+        return Results.Problem(
+            title: "Sensor registration failed.",
+            detail: ex.Message,
+            statusCode: StatusCodes.Status500InternalServerError);
+    }
 });
+
 
 app.MapPost("/api/telemetry", (
     TelemetryReading reading,
