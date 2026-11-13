@@ -1064,3 +1064,461 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================
+   PART 3: NETWORK TOPOLOGY & MESH ROUTING
+   ========================================= */
+
+/* Network dashboard header */
+
+.network-dashboard-header {
+  align-items: center;
+}
+
+.network-dashboard-header > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.network-dashboard-header > div:first-child > p:last-child {
+  max-width: 650px;
+  line-height: 1.6;
+}
+
+.network-refresh-button {
+  width: auto;
+  min-width: 175px;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+/* Network summary cards */
+
+.network-dashboard .dashboard-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.network-dashboard .summary-text-value {
+  font-size: 1.1rem;
+}
+
+/* Mesh topology panel */
+
+.network-topology-panel {
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(14, 165, 233, 0.09),
+      transparent 55%
+    ),
+    rgba(15, 23, 42, 0.88);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* Topology legend */
+
+.network-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.network-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 0.76rem;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.online-dot {
+  background: #22c55e;
+  box-shadow: 0 0 9px rgba(34, 197, 94, 0.4);
+}
+
+.warning-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 9px rgba(245, 158, 11, 0.4);
+}
+
+.offline-dot {
+  background: #ef4444;
+  box-shadow: 0 0 9px rgba(239, 68, 68, 0.4);
+}
+
+.legend-line {
+  width: 24px;
+  height: 0;
+  border-top: 2px solid;
+}
+
+.mst-line {
+  border-color: #38bdf8;
+}
+
+.alternative-line {
+  border-color: #64748b;
+  border-top-style: dashed;
+}
+
+/* SVG topology */
+
+.network-svg-container {
+  width: 100%;
+  overflow-x: auto;
+  padding: 12px 0;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(30, 64, 175, 0.12),
+      transparent 65%
+    ),
+    rgba(2, 6, 23, 0.45);
+}
+
+.network-svg {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  overflow: visible;
+}
+
+.network-link {
+  fill: none;
+  stroke-width: 2;
+  transition:
+    opacity 0.2s ease,
+    stroke-width 0.2s ease;
+}
+
+.mst-network-link {
+  stroke: #38bdf8;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.3));
+}
+
+.alternative-network-link {
+  stroke: #64748b;
+  stroke-dasharray: 7 7;
+  opacity: 0.75;
+}
+
+.offline-link {
+  stroke: #ef4444;
+  stroke-dasharray: 7 7;
+  opacity: 0.8;
+}
+
+.connection-selected .network-link {
+  stroke-width: 4.5;
+  opacity: 1;
+}
+
+.network-link-label {
+  fill: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #0b1120;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.network-node-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.network-node-circle {
+  fill: #172554;
+  stroke-width: 3;
+  transition:
+    fill 0.2s ease,
+    stroke-width 0.2s ease,
+    filter 0.2s ease;
+}
+
+.network-node-circle.online {
+  stroke: #22c55e;
+}
+
+.network-node-circle.warning {
+  stroke: #f59e0b;
+}
+
+.network-node-circle.offline {
+  stroke: #ef4444;
+}
+
+.network-node-group:hover .network-node-circle,
+.network-node-selected .network-node-circle {
+  fill: #1e3a5f;
+  stroke-width: 5;
+  filter: drop-shadow(0 0 9px rgba(56, 189, 248, 0.35));
+}
+
+.network-node-group:focus-visible .network-node-circle {
+  stroke: #38bdf8;
+  stroke-width: 5;
+}
+
+.network-node-indicator {
+  stroke: #0b1120;
+  stroke-width: 2;
+}
+
+.network-node-indicator.online {
+  fill: #22c55e;
+}
+
+.network-node-indicator.warning {
+  fill: #f59e0b;
+}
+
+.network-node-indicator.offline {
+  fill: #ef4444;
+}
+
+.network-node-icon {
+  fill: #e0f2fe;
+  font-size: 21px;
+  pointer-events: none;
+}
+
+.network-node-name {
+  fill: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.network-node-id {
+  fill: #94a3b8;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.network-topology-caption {
+  margin: 16px 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+/* Selected node information */
+
+.selected-node-panel {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 16px;
+  background: rgba(14, 165, 233, 0.055);
+}
+
+.selected-node-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.selected-node-heading h3 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.15rem;
+}
+
+.selected-node-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.selected-node-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.6);
+  min-width: 0;
+}
+
+.selected-node-details span {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.selected-node-details strong {
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* Historical telemetry search */
+
+.history-search-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.history-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.history-form-field span {
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.history-form-field input,
+.history-form-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  outline: none;
+  color: #e2e8f0;
+  background: #111c30;
+  color-scheme: dark;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.history-form-field input:focus,
+.history-form-field select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.history-form-field input:focus-visible,
+.history-form-field select:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.history-form-field input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(1);
+}
+
+.history-search-button {
+  width: auto;
+  min-width: 145px;
+  justify-content: center;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.history-empty-state {
+  padding: 24px !important;
+  color: #94a3b8 !important;
+  text-align: center !important;
+}
+
+/* Dashboard footer */
+
+.network-dashboard-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  color: #64748b;
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+/* Network dashboard responsive layout */
+
+@media (max-width: 1100px) {
+  .history-search-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-search-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .network-dashboard .dashboard-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .network-dashboard-header {
+    align-items: stretch;
+  }
+
+  .network-refresh-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .network-topology-panel {
+    padding: 15px;
+  }
+
+  .network-legend {
+    gap: 12px;
+  }
+
+  .network-legend span {
+    font-size: 0.7rem;
+  }
+
+  .network-svg {
+    min-width: 580px;
+  }
+
+  .selected-node-details {
+    grid-template-columns: 1fr;
+  }
+
+  .history-search-form {
+    grid-template-columns: 1fr;
+    padding: 17px;
+  }
+
+  .history-search-button {
+    width: 100%;
+  }
+
+  .network-dashboard-footer {
+    text-align: left;
+  }
+}
