@@ -1,11 +1,13 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 using System.Text.Json;
 using SmartX.Api.Data;
 using SmartX.Api.Data.Part2;
+using SmartX.Api.Data.Part3;
 using SmartX.Api.Models;
 
 namespace SmartX.Api.Services;
-//Guide Notes have been Made!!
+
 public class TelemetryService
 {
     private readonly Queue<TelemetryReading> _incomingQueue = new();
@@ -13,13 +15,21 @@ public class TelemetryService
 
     private readonly SensorService _sensorService;
     private readonly CommandProcessingService _commandService;
+    private readonly TelemetryAvlTreeService _historyTree;
 
     public TelemetryService(
         SensorService sensorService,
-        CommandProcessingService commandService)
+        CommandProcessingService commandService,
+        TelemetryAvlTreeService historyTree)
     {
-        _sensorService = sensorService;
-        _commandService = commandService;
+        _sensorService = sensorService
+            ?? throw new ArgumentNullException(nameof(sensorService));
+
+        _commandService = commandService
+            ?? throw new ArgumentNullException(nameof(commandService));
+
+        _historyTree = historyTree
+            ?? throw new ArgumentNullException(nameof(historyTree));
     }
 
     public TelemetryReading EnqueueReading(TelemetryReading reading)
@@ -27,24 +37,43 @@ public class TelemetryService
         ArgumentNullException.ThrowIfNull(reading);
         reading.Timestamp = DateTime.UtcNow;
 
-        // Critical telemetry is processed immediately rather than
-        // waiting behind ordinary readings in the FIFO queue.
-        var sensor = _sensorService.GetSensorById(reading.SensorId);
-
-        if (TryGetCriticalAlert(reading, sensor, out var alert,
-                out var commandType, out var commandValue))
+        try
         {
-            SaveReading(reading, detectCritical: false);
-            ProcessCriticalAlert(reading, sensor!, alert, commandType, commandValue);
+            var sensor = _sensorService.GetSensorById(reading.SensorId);
+
+            // Critical readings bypass the ordinary FIFO queue.
+            if (TryGetCriticalAlert(
+                reading,
+                sensor,
+                out var alert,
+                out var commandType,
+                out var commandValue))
+            {
+                SaveReading(reading, detectCritical: false);
+
+                ProcessCriticalAlert(
+                    reading,
+                    sensor!,
+                    alert,
+                    commandType,
+                    commandValue);
+
+                return reading;
+            }
+
+            lock (_queueLock)
+            {
+                _incomingQueue.Enqueue(reading);
+            }
+
             return reading;
         }
-
-        lock (_queueLock)
+        catch (Exception ex)
         {
-            _incomingQueue.Enqueue(reading);
+            throw new InvalidOperationException(
+                "Unable to enqueue the telemetry reading.",
+                ex);
         }
-
-        return reading;
     }
 
     public TelemetryReading? ProcessNextReading()
@@ -54,9 +83,7 @@ public class TelemetryService
         lock (_queueLock)
         {
             if (_incomingQueue.Count == 0)
-            {
                 return null;
-            }
 
             reading = _incomingQueue.Dequeue();
         }
@@ -102,6 +129,23 @@ public class TelemetryService
         }
     }
 
+    // Retrieves historical telemetry using the AVL timestamp index.
+    public List<TelemetryReading> GetHistoricalReadings(
+        DateTime startTime,
+        DateTime endTime,
+        int? sensorId = null)
+    {
+        return _historyTree.GetReadingsInRange(
+            startTime,
+            endTime,
+            sensorId);
+    }
+
+    public int GetHistoricalReadingCount()
+    {
+        return _historyTree.GetReadingCount();
+    }
+
     public TelemetryReading AddReading(TelemetryReading reading)
     {
         ArgumentNullException.ThrowIfNull(reading);
@@ -111,38 +155,52 @@ public class TelemetryService
         return reading;
     }
 
+    // Saves readings to the existing collection and AVL history index.
     private void SaveReading(
         TelemetryReading reading,
         bool detectCritical = true)
     {
-        var sensor = _sensorService.GetSensorById(reading.SensorId);
-
-        if (sensor is not null &&
-            !string.IsNullOrWhiteSpace(sensor.MacAddress))
+        try
         {
-            _commandService.RegisterDevice(sensor);
+            var sensor = _sensorService.GetSensorById(reading.SensorId);
 
-            var registeredDevice =
-                _commandService.GetRegisteredDeviceByMacAddress(
-                    sensor.MacAddress);
-
-            if (registeredDevice is not null &&
-                string.IsNullOrWhiteSpace(reading.SensorName))
+            if (sensor is not null &&
+                !string.IsNullOrWhiteSpace(sensor.MacAddress))
             {
-                reading.SensorName = registeredDevice.Name;
+                _commandService.RegisterDevice(sensor);
+
+                var registeredDevice =
+                    _commandService.GetRegisteredDeviceByMacAddress(
+                        sensor.MacAddress);
+
+                if (registeredDevice is not null &&
+                    string.IsNullOrWhiteSpace(reading.SensorName))
+                {
+                    reading.SensorName = registeredDevice.Name;
+                }
+            }
+
+            lock (_queueLock)
+            {
+                TelemetryData.Readings.Add(reading);
+            }
+
+            // Part 3: automatically index every saved reading.
+            _historyTree.AddReading(reading);
+
+            // Preserve Part 2 telemetry processing.
+            _commandService.StoreTelemetry(reading);
+
+            if (detectCritical)
+            {
+                DetectCriticalConditions(reading, sensor);
             }
         }
-
-        lock (_queueLock)
+        catch (Exception ex)
         {
-            TelemetryData.Readings.Add(reading);
-        }
-
-        _commandService.StoreTelemetry(reading);
-
-        if (detectCritical)
-        {
-            DetectCriticalConditions(reading, sensor);
+            throw new InvalidOperationException(
+                "Unable to save and index the telemetry reading.",
+                ex);
         }
     }
 
@@ -151,11 +209,11 @@ public class TelemetryService
         Sensor? sensor)
     {
         if (!TryGetCriticalAlert(
-                reading,
-                sensor,
-                out var alert,
-                out var commandType,
-                out var commandValue))
+            reading,
+            sensor,
+            out var alert,
+            out var commandType,
+            out var commandValue))
         {
             return;
         }
@@ -189,8 +247,8 @@ public class TelemetryService
         var sensorName = sensor.Name ?? "Unknown sensor";
 
         if (sensorType.Contains(
-                "Power",
-                StringComparison.OrdinalIgnoreCase) &&
+            "Power",
+            StringComparison.OrdinalIgnoreCase) &&
             value > 5000)
         {
             alert =
@@ -203,11 +261,11 @@ public class TelemetryService
         }
 
         if ((sensorType.Contains(
-                 "Moisture",
-                 StringComparison.OrdinalIgnoreCase) ||
+                "Moisture",
+                StringComparison.OrdinalIgnoreCase) ||
              sensorType.Contains(
-                 "Soil",
-                 StringComparison.OrdinalIgnoreCase)) &&
+                "Soil",
+                StringComparison.OrdinalIgnoreCase)) &&
             value < 30)
         {
             alert =
@@ -220,8 +278,8 @@ public class TelemetryService
         }
 
         if (sensorType.Contains(
-                "Temperature",
-                StringComparison.OrdinalIgnoreCase) &&
+            "Temperature",
+            StringComparison.OrdinalIgnoreCase) &&
             value > 35)
         {
             alert =
@@ -246,9 +304,7 @@ public class TelemetryService
         _commandService.AddActiveError(alert);
 
         if (string.IsNullOrWhiteSpace(sensor.MacAddress))
-        {
             return;
-        }
 
         _commandService.RegisterDevice(sensor);
 
@@ -262,13 +318,10 @@ public class TelemetryService
             Message = alert
         };
 
-        // Priority commands bypass normal pending commands.
         _commandService.SubmitCommand(
             criticalCommand,
             isCritical: true);
 
-        // Process the highest-priority pending command immediately.
-        // Normal commands remain in the FIFO queue.
         _commandService.ProcessNextCommand();
     }
 
@@ -370,9 +423,7 @@ public class TelemetryService
             }
 
             if (value is T typedValue)
-            {
                 return typedValue;
-            }
 
             if (value is null)
             {
@@ -404,16 +455,12 @@ public class TelemetryService
         numericValue = 0;
 
         if (value is null)
-        {
             return false;
-        }
 
         if (value is JsonElement jsonElement)
         {
             if (jsonElement.ValueKind == JsonValueKind.Number)
-            {
                 return jsonElement.TryGetDouble(out numericValue);
-            }
 
             if (jsonElement.ValueKind == JsonValueKind.String)
             {
