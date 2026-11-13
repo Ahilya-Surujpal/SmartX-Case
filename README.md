@@ -748,7 +748,7 @@ Use a unique MAC address for each new registration test. The application stores 
 
 ### Postman collection
 
-The repository includes the existing Part 2 Postman collection. The Part 3 requests used for the final demonstration should also be exported from Postman and committed to the repository so that the marker can inspect and rerun the requests.
+The repository includes the existing Part 2 Postman collection. The Part 3 requests used for the final demonstration has been exported from Postman, under the tests folder, and committed to the repository so that the marker can inspect and rerun the requests.
 
 Recommended location for the Part 3 collection:
 
